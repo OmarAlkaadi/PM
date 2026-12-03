@@ -4,6 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 /**
@@ -122,6 +126,71 @@ class FensterAussentuerenValidatorTest {
 		String meldung = FensterAussentuerenValidator.pruefe(new int[] { 7 }, MIT_DG).get(0);
 		assertTrue(meldung.contains("3.7"));
 		assertTrue(meldung.contains("3.4"));
+	}
+
+	@Test
+	void fehlermeldungZuSchiebetuerDgNenntDachgeschoss() {
+		String meldung = FensterAussentuerenValidator.pruefe(new int[] { 2 }, OHNE_DG).get(0);
+		assertTrue(meldung.contains("3.2"));
+		assertTrue(meldung.contains("Dachgeschoss"));
+	}
+
+	@Test
+	void unbekannteNummerNenntDieNummerInDerMeldung() {
+		String meldung = FensterAussentuerenValidator.pruefe(new int[] { 10 }, MIT_DG).get(0);
+		assertTrue(meldung.contains("3.10"));
+	}
+
+	// ---- alle Kombinationen ----
+
+	// Ein Bit steht fuer einen Sonderwunsch: Bit 0 = 3.1, Bit 1 = 3.2 usw.
+	private static boolean gewaehlt(int maske, int nummer) {
+		return (maske & (1 << (nummer - 1))) != 0;
+	}
+
+	private static int[] auswahlAusMaske(int maske) {
+		List<Integer> nummern = new ArrayList<Integer>();
+		for (int nummer = 1; nummer <= 9; nummer++) {
+			if (gewaehlt(maske, nummer)) {
+				nummern.add(nummer);
+			}
+		}
+		int[] auswahl = new int[nummern.size()];
+		for (int i = 0; i < auswahl.length; i++) {
+			auswahl[i] = nummern.get(i);
+		}
+		return auswahl;
+	}
+
+	// zaehlt die verletzten Regeln unabhaengig vom Validator
+	private static int erwarteteFehler(int maske, boolean dg) {
+		int anzahl = 0;
+		if (gewaehlt(maske, 2) && !dg) {
+			anzahl++;
+		}
+		if (gewaehlt(maske, 7) && !gewaehlt(maske, 4)) {
+			anzahl++;
+		}
+		if (gewaehlt(maske, 8) && !gewaehlt(maske, 5)) {
+			anzahl++;
+		}
+		if (gewaehlt(maske, 9) && !gewaehlt(maske, 6)) {
+			anzahl++;
+		}
+		return anzahl;
+	}
+
+	@Test
+	void alle512KombinationenFolgenDenRegeln() {
+		for (int maske = 0; maske < 512; maske++) {
+			int[] auswahl = auswahlAusMaske(maske);
+			for (boolean dg : new boolean[] { OHNE_DG, MIT_DG }) {
+				int erwartet = erwarteteFehler(maske, dg);
+				assertEquals(erwartet, FensterAussentuerenValidator.pruefe(auswahl, dg).size(),
+					"Auswahl " + Arrays.toString(auswahl) + ", DG: " + dg);
+				assertEquals(erwartet == 0, FensterAussentuerenValidator.istGueltig(auswahl, dg));
+			}
+		}
 	}
 
 	@Test

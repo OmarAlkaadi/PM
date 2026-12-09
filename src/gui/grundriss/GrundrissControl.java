@@ -4,6 +4,10 @@ import business.kunde.KundeModel;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
+import business.grundriss.GrundrissModel;
+
+import java.sql.SQLException;
+
 /**
  * Klasse, welche das Fenster mit den Sonderwuenschen zu den Grundriss-Varianten
  * kontrolliert.
@@ -12,6 +16,8 @@ public final class GrundrissControl {
 	
 	// das View-Objekt des Grundriss-Fensters
 	private GrundrissView grundrissView;
+	
+	private final GrundrissModel grundrissModel = new GrundrissModel();
 
 	/**
 	 * erzeugt ein ControlObjekt inklusive View-Objekt und Model-Objekt zum 
@@ -29,10 +35,16 @@ public final class GrundrissControl {
 	 */
 	public void oeffneGrundrissView(){ 
 		this.grundrissView.oeffneGrundrissView();
+		
 	}
 
 	public void leseGrundrissSonderwuensche(){
     } 
+	
+	// Ruft den Preis eines Sonderwunsches aus dem Model ab
+	public int holePreis(int sonderwunschId) throws SQLException {
+	    return this.grundrissModel.holePreis(sonderwunschId);
+	}
 	
 	public boolean pruefeKonstellationSonderwuensche(int[] ausgewaehlteSw){
 		return true;

@@ -35,8 +35,11 @@ public abstract class BasisView {
 
     /* initialisiert die Steuerelemente auf der Maske */
     protected void initKomponenten(){
-      	borderPane.setCenter(gridPane);
-      	borderPane.setBottom(gridPaneButtons);
+    	borderPane.setCenter(gridPane);
+    	borderPane.setBottom(gridPaneButtons);
+
+    	gridPane.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+    	borderPane.setStyle("-fx-background-color: #FED005;");
 	    gridPane.setHgap(10);
 	    gridPane.setVgap(10);
 	    gridPane.setPadding(new Insets(25, 25, 25, 25));
@@ -52,6 +55,20 @@ public abstract class BasisView {
     	gridPaneButtons.add(btnSpeichern, 2, 0);
 	    btnSpeichern.setMinSize(150,  25);
     }  
+    protected void aktiviereScrollenFuerInhalt() {
+        ScrollPane scrollPane = new ScrollPane(gridPane);
+
+        scrollPane.setFitToWidth(true);
+        scrollPane.setFitToHeight(true);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        scrollPane.setPannable(true);
+
+        scrollPane.setStyle("-fx-background: #FED005; -fx-background-color: #FED005;");
+        scrollPane.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+
+        borderPane.setCenter(scrollPane);
+    }
     
     /* Es muessen die Listener implementiert werden. */
     protected void initListener(){
@@ -86,5 +103,3 @@ public abstract class BasisView {
   	
  	
 }
-
-

@@ -35,6 +35,10 @@ public class GrundrissView extends BasisView {
         this.grundrissControl = grundrissControl;
 
         grundrissStage.setTitle("Sonderwuensche zu Grundriss-Varianten");
+        grundrissStage.setWidth(825);
+        grundrissStage.setHeight(670);
+        grundrissStage.setMinWidth(825);
+        grundrissStage.setMinHeight(670);
 
         this.initKomponenten();
         this.leseGrundrissSonderwuensche();
@@ -43,6 +47,7 @@ public class GrundrissView extends BasisView {
     /* initialisiert die Steuerelemente auf der Maske */
     protected void initKomponenten() {
         super.initKomponenten();
+        super.aktiviereScrollenFuerInhalt();
 
         Image bild = new Image(
                 getClass().getResourceAsStream("/gui/grundriss/Bild vom Haus GUI.png")

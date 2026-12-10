@@ -173,9 +173,13 @@ public class GrundrissView extends BasisView {
     
     // Laedt die Einzelpreise aus der Datenbank
     private void ladePreise() {
+    	
+    	// Zuordnung der Datenbank-IDs zu den Grundrissvarianten
+        int[] sonderwunschIds = {2, 5, 1, 3, 6, 4};
+
         try {
             for (int i = 0; i < preisFelder.length; i++) {
-                int preis = grundrissControl.holePreis(i + 1);
+                int preis = grundrissControl.holePreis(sonderwunschIds[i]);
                 preisFelder[i].setText(String.valueOf(preis));
             }
         } catch (SQLException e) {
@@ -186,5 +190,6 @@ public class GrundrissView extends BasisView {
             alert.showAndWait();
         }
     }
+       
     
 }

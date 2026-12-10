@@ -4,6 +4,7 @@ import java.sql.SQLException;
 
 import business.grundriss.GrundrissDAO;
 import business.grundriss.GrundrissValidator;
+import business.haustyp.HaustypDAO;
 import business.kunde.Kunde;
 import business.kunde.KundeModel;
 import javafx.stage.Modality;
@@ -19,6 +20,7 @@ public final class GrundrissControl {
 	private GrundrissView grundrissView;
 	private final KundeModel kundeModel;
 	private final GrundrissDAO grundrissDAO = new GrundrissDAO();
+	private final HaustypDAO haustypDAO = new HaustypDAO();
 
 	/**
 	 * erzeugt ein ControlObjekt inklusive View-Objekt und Model-Objekt zum 
@@ -38,6 +40,23 @@ public final class GrundrissControl {
 	 */
 	public void oeffneGrundrissView(){ 
 		this.grundrissView.oeffneGrundrissView();
+	}
+
+	/**
+	 * liest das Bild zum Haustyp des aktuellen Hauses aus der Datenbank (F100).
+	 * @return byte[], Bilddaten oder null, falls kein Bild gespeichert ist
+	 * @throws SQLException, Fehler beim Zugriff auf die Datenbank
+	 */
+	byte[] leseHausbild() throws SQLException {
+		int haustyp = hatDachgeschoss(kundeModel.getKunde().getHausnummer())
+			? HaustypDAO.MIT_DACHGESCHOSS : HaustypDAO.OHNE_DACHGESCHOSS;
+		return haustypDAO.leseBild(haustyp);
+	}
+
+	// Die Haeuser 1, 6, 7, 14, 15 und 24 haben kein Dachgeschoss
+	private boolean hatDachgeschoss(int hausnummer) {
+		return hausnummer != 1 && hausnummer != 6 && hausnummer != 7
+			&& hausnummer != 14 && hausnummer != 15 && hausnummer != 24;
 	}
 
 	int[] leseGrundrissSonderwuensche() throws SQLException {

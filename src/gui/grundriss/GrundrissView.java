@@ -9,6 +9,7 @@ import gui.basis.BasisView;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
 
+import java.io.ByteArrayInputStream;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -109,6 +110,7 @@ public class GrundrissView extends BasisView {
      * macht das GrundrissView-Objekt sichtbar.
      */
     public void oeffneGrundrissView() {
+        zeigeHausbild();
         int[] optionen;
         try {
             optionen = grundrissControl.leseGrundrissSonderwuensche();
@@ -189,6 +191,22 @@ public class GrundrissView extends BasisView {
         }
         Alert meldung = new Alert(Alert.AlertType.INFORMATION, "Die Grundriss-Auswahl wurde gespeichert.");
         meldung.showAndWait();
+    }
+
+    /**
+     * zeigt das Bild zum Haustyp aus der Datenbank an (mit oder ohne DG).
+     * Fehlt das Bild in der DB, bleibt das Standardbild stehen.
+     */
+    private void zeigeHausbild() {
+        try {
+            byte[] bilddaten = grundrissControl.leseHausbild();
+            if (bilddaten != null && bilddaten.length > 0) {
+                hausBild.setImage(new Image(new ByteArrayInputStream(bilddaten)));
+            }
+        } catch (SQLException fehler) {
+            // Standardbild bleibt stehen, Auswahl ist trotzdem moeglich
+            fehler.printStackTrace();
+        }
     }
 
     private void zeigeDatenbankfehler(String ueberschrift, SQLException fehler) {

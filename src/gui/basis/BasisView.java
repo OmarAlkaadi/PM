@@ -20,6 +20,7 @@ public abstract class BasisView {
    	private Label lblSonderwunsch   	= new Label("Sonderwunsch");
     private Button btnBerechnen 	 	= new Button("Preis berechnen");
     private Button btnSpeichern 	 	= new Button("Speichern");
+    private Label lblGesamtpreis =        new Label("Gesamtpreis: 0 €");
     //-------Ende Attribute der grafischen Oberflaeche-------
   
    /**
@@ -48,12 +49,14 @@ public abstract class BasisView {
 	    gridPaneButtons.setPadding(new Insets(25, 25, 25, 200));
 	    
     	gridPane.add(lblSonderwunsch, 0, 0);
+    	
     	lblSonderwunsch.setFont(Font.font("Arial", FontWeight.BOLD, 24));
 	    // Buttons
     	gridPaneButtons.add(btnBerechnen, 1, 0);
 	    btnBerechnen.setMinSize(150,  25);
     	gridPaneButtons.add(btnSpeichern, 2, 0);
 	    btnSpeichern.setMinSize(150,  25);
+	    
     }  
     protected void aktiviereScrollenFuerInhalt() {
         ScrollPane scrollPane = new ScrollPane(gridPane);
@@ -87,6 +90,9 @@ public abstract class BasisView {
   	protected Label getLblSonderwunsch() {
   		return lblSonderwunsch;
   	}
+  	protected Label getLblGesamtpreis() {
+  	    return lblGesamtpreis;
+  	}
   	
   	/*
   	 * macht das BasisView-Objekt sichtbar.
@@ -103,3 +109,4 @@ public abstract class BasisView {
   	
  	
 }
+

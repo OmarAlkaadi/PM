@@ -3,10 +3,14 @@ package gui.grundriss;
 
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+
+
 import gui.basis.BasisView;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
 
+import java.util.ArrayList;
+import java.util.List;
 /**
  * Klasse, welche das Fenster mit den Sonderwuenschen zu
  * den Grundrissvarianten bereitstellt.
@@ -16,6 +20,8 @@ public class GrundrissView extends BasisView {
     // das Control-Objekt des Grundriss-Fensters
     private GrundrissControl grundrissControl;
     private ImageView hausBild;
+
+    private final CheckBox[] grundrissCheckboxen = new CheckBox[6];
 
     //---Anfang Attribute der grafischen Oberflaeche---
     private Label lblWandKueche =
@@ -69,6 +75,7 @@ public class GrundrissView extends BasisView {
 
         super.getGridPaneSonderwunsch().add(lblWandKuecheEuro, 2, 1);
         super.getGridPaneSonderwunsch().add(chckBxWandKueche, 3, 1);
+        grundrissCheckboxen[0] = chckBxWandKueche;
 
         fuegeGrundrissOptionHinzu("Tuer in der Wand zwischen Kueche und Essbereich", 2);
         fuegeGrundrissOptionHinzu("Grosses Zimmer im OG statt zwei kleinen Zimmern", 3);
@@ -88,6 +95,7 @@ public class GrundrissView extends BasisView {
         txtPreis.setPrefColumnCount(6);
 
         CheckBox auswahl = new CheckBox();
+        grundrissCheckboxen[zeile - 1] = auswahl;
 
         lblVariante.setLabelFor(auswahl);
         auswahl.setAccessibleText(bezeichnung);
@@ -108,15 +116,65 @@ public class GrundrissView extends BasisView {
         this.grundrissControl.leseGrundrissSonderwuensche();
     }
 
-    /* berechnet den Preis der ausgesuchten Sonderwuensche und zeigt diesen an */
-    protected void berechneUndZeigePreisSonderwuensche() {
-        // Es wird erst die Methode pruefeKonstellationSonderwuensche(int[] ausgewaehlteSw)
-        // aus dem Control aufgerufen, dann der Preis berechnet.
+    /**
+    * Gibt die ausgewaehlten Grundriss-Sonderwuensche zurueck.
+    */
+    private int[] ermittleAusgewaehlteSonderwuensche() {
+
+        List<Integer> auswahl = new ArrayList<>();
+
+        for (int i = 0; i < grundrissCheckboxen.length; i++) {
+            if (grundrissCheckboxen[i].isSelected()) {
+                auswahl.add(i + 1);
+            }
+        }
+
+        int[] ausgewaehlteSw = new int[auswahl.size()];
+
+        for (int i = 0; i < auswahl.size(); i++) {
+            ausgewaehlteSw[i] = auswahl.get(i);
+        }
+
+        return ausgewaehlteSw;
+    }
+    /**
+    * Prueft die ausgewaehlten Sonderwuensche.
+    */
+    private boolean validiereAuswahl() {
+
+        int[] auswahl = ermittleAusgewaehlteSonderwuensche();
+
+        if (!grundrissControl.pruefeKonstellationSonderwuensche(auswahl)) {
+
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Validierungsfehler");
+            alert.setHeaderText("Ungueltige Sonderwunschkombination");
+            alert.setContentText("Bitte pruefen Sie die ausgewaehlten Grundriss-Sonderwuensche.");
+            alert.showAndWait();
+
+            return false;
+        }
+
+        return true;
     }
 
-    /* speichert die ausgesuchten Sonderwuensche in der Datenbank ab */
+    /* berechnet den Preis der ausgesuchten Sonderwuensche */
+    protected void berechneUndZeigePreisSonderwuensche() {
+
+        if (!validiereAuswahl()) {
+            return;
+        }
+
+        // Hier erfolgt spaeter die Preisberechnung.
+    }
+
+    /* speichert die ausgesuchten Sonderwuensche */
     protected void speichereSonderwuensche() {
-        // Es wird erst die Methode pruefeKonstellationSonderwuensche(int[] ausgewaehlteSw)
-        // aus dem Control aufgerufen, dann die Sonderwuensche gespeichert.
+
+        if (!validiereAuswahl()) {
+            return;
+        }
+
+        // Hier erfolgt spaeter die Speicherung.
     }
 }

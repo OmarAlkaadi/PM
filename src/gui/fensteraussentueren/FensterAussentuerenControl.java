@@ -1,34 +1,55 @@
+
 package gui.fensteraussentueren;
 
+import business.fensteraussentueren.FensterAussentuerenDAO;
 import business.kunde.KundeModel;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
-/**
- * Klasse, welche das Fenster mit den Sonderwuenschen zu Fenstern und
- * Aussentueren kontrolliert.
- */
 public final class FensterAussentuerenControl {
 
-	// das View-Objekt des Fenster-und-Aussentueren-Fensters
-	private FensterAussentuerenView fensterAussentuerenView;
+    private FensterAussentuerenView fensterAussentuerenView;
+    private KundeModel kundeModel;
 
-	/**
-	 * erzeugt ein ControlObjekt inklusive View-Objekt zum Fenster fuer die
-	 * Sonderwuensche zu Fenstern und Aussentueren.
-	 * @param kundeModel, KundeModel, das Model-Objekt des Grundfensters
-	 */
-	public FensterAussentuerenControl(KundeModel kundeModel){
-		Stage stageFensterAussentueren = new Stage();
-		stageFensterAussentueren.initModality(Modality.APPLICATION_MODAL);
-		this.fensterAussentuerenView =
-			new FensterAussentuerenView(this, stageFensterAussentueren);
-	}
+    public FensterAussentuerenControl(KundeModel kundeModel) {
+        Stage stageFensterAussentueren = new Stage();
 
-	/**
-	 * macht das FensterAussentuerenView-Objekt sichtbar.
-	 */
-	public void oeffneFensterAussentuerenView(){
-		this.fensterAussentuerenView.oeffneFensterAussentuerenView();
-	}
+        this.kundeModel = kundeModel;
+
+        stageFensterAussentueren.initModality(Modality.APPLICATION_MODAL);
+
+        this.fensterAussentuerenView =
+            new FensterAussentuerenView(this, stageFensterAussentueren);
+    }
+
+    public void oeffneFensterAussentuerenView() {
+        this.fensterAussentuerenView.oeffneFensterAussentuerenView();
+    }
+
+    public void speichereSonderwuensche(boolean[] auswahl)
+            throws Exception {
+
+        if (kundeModel.getKunde() == null) {
+            throw new Exception("Kein Kunde ausgewählt.");
+        }
+
+        FensterAussentuerenDAO dao = new FensterAussentuerenDAO();
+
+        dao.speichereAuswahl(
+            kundeModel.getKunde().getHausnummer(),
+            auswahl
+        );
+    }
+    public boolean[] ladeSonderwuensche() throws Exception {
+
+        if (kundeModel.getKunde() == null) {
+            throw new Exception("Kein Kunde ausgewählt.");
+        }
+
+        FensterAussentuerenDAO dao = new FensterAussentuerenDAO();
+
+        return dao.ladeAuswahl(
+            kundeModel.getKunde().getHausnummer()
+        );
+    }
 }

@@ -12,6 +12,13 @@ public class FensterAussentuerenView extends BasisView {
 
     // das Control-Objekt des Fenster-und-Aussentueren-Fensters
     private FensterAussentuerenControl fensterAussentuerenControl;
+    private CheckBox[] checkboxen = new CheckBox[9];
+
+    private int[] preise = {
+        590, 590, 690,
+        190, 190, 190,
+        990, 990, 990
+    };
 
     /**
      * erzeugt ein FensterAussentuerenView-Objekt
@@ -45,6 +52,7 @@ public class FensterAussentuerenView extends BasisView {
         fuegeOptionHinzu("Elektrische Rollläden EG", 7, 990);
         fuegeOptionHinzu("Elektrische Rollläden OG", 8, 990);
         fuegeOptionHinzu("Elektrische Rollläden DG", 9, 990);
+        getGridPaneSonderwunsch().add(getLblGesamtpreis(), 0, 10, 4, 1);
     }
 
     /**
@@ -58,6 +66,7 @@ public class FensterAussentuerenView extends BasisView {
         txtPreis.setPrefColumnCount(6);
 
         CheckBox auswahl = new CheckBox();
+        checkboxen[zeile - 1] = auswahl;
 
         lblOption.setLabelFor(auswahl);
         auswahl.setAccessibleText(bezeichnung);
@@ -71,14 +80,69 @@ public class FensterAussentuerenView extends BasisView {
      * macht das FensterAussentuerenView-Objekt sichtbar.
      */
     public void oeffneFensterAussentuerenView() {
+
+        try {
+            boolean[] auswahl =
+                fensterAussentuerenControl.ladeSonderwuensche();
+
+            for (int i = 0; i < checkboxen.length; i++) {
+                checkboxen[i].setSelected(auswahl[i]);
+            }
+
+            // Gesamtpreis nach dem Laden neu berechnen
+            berechneUndZeigePreisSonderwuensche();
+
+        } catch (Exception e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Fehler");
+            alert.setHeaderText("Laden fehlgeschlagen");
+            alert.setContentText(e.getMessage());
+            alert.showAndWait();
+        }
+
         super.oeffneBasisView();
     }
 
     /* berechnet den Preis der ausgesuchten Sonderwuensche und zeigt diesen an */
     protected void berechneUndZeigePreisSonderwuensche() {
+        int gesamtpreis = 0;
+
+        for (int i = 0; i < checkboxen.length; i++) {
+            if (checkboxen[i].isSelected()) {
+                gesamtpreis += preise[i];
+            }
+        }
+
+        getLblGesamtpreis().setText("Gesamtpreis: " + gesamtpreis + " €");
     }
 
     /* speichert die ausgesuchten Sonderwuensche in der Datenbank ab */
-    protected void speichereSonderwuensche() {
+
+/* speichert die ausgesuchten Sonderwuensche in der Datenbank ab */
+protected void speichereSonderwuensche() {
+
+    boolean[] auswahl = new boolean[checkboxen.length];
+
+    // Checkbox-Auswahl übernehmen
+    for (int i = 0; i < checkboxen.length; i++) {
+        auswahl[i] = checkboxen[i].isSelected();
     }
+
+    try {
+        fensterAussentuerenControl.speichereSonderwuensche(auswahl);
+
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Speichern");
+        alert.setHeaderText(null);
+        alert.setContentText("Die Sonderwünsche wurden erfolgreich gespeichert.");
+        alert.showAndWait();
+
+    } catch (Exception e) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Fehler");
+        alert.setHeaderText("Speichern fehlgeschlagen");
+        alert.setContentText(e.getMessage());
+        alert.showAndWait();
+    }
+}
 }

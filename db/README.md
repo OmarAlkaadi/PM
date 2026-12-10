@@ -42,6 +42,14 @@ Configure Build Path → Libraries → Add JARs → `lib/postgresql-42.7.4.jar`.
 Ergänzung zum ER-Modell: `Kunde.Kundennummer` (eindeutig, nur Ziffern), weil die
 GUI eine Kundennummer erfasst.
 
+Ergänzung zum ER-Modell: `Sonderwunsch_has_Haus.Anzahl` (Stückzahl, mindestens 1,
+Standard 1) für Sonderwünsche mit Menge, z. B. Heizkörper 5.1–5.3 oder
+Glasausschnitte bei Innentüren. Wer `Anzahl` beim INSERT weglässt, bekommt 1.
+Beispiel: `INSERT INTO Sonderwunsch_has_Haus (Sonderwunsch_idSonderwunsch, Haus_Hausnr, Anzahl) VALUES (?, ?, ?)`
+
+Auf einer schon eingerichteten DB (Supabase) einmalig `db/anzahl_sonderwuensche.sql`
+ausführen. Die Views rechnen danach mit Preis × Anzahl.
+
 ## Views (fertige Abfragen)
 
 | View | Liefert |

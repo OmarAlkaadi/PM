@@ -112,9 +112,20 @@ INSERT INTO Sonderwunschkategorie (idSonderwunschkategorie, Kategorie) VALUES
     (80, 'Parkett'),
     (90, 'Außenanlagen');
 
--- Sonderwunsch ist im Dump leer. Einträge aus dem Lastenheft hier ergänzen, z. B.:
--- INSERT INTO Sonderwunsch (Beschreibung, Preis, Sonderwunschkategorie_idSonderwunschkategorie)
--- VALUES ('<Beschreibung>', <Preis>, 20);
+-- Sonderwünsche: Fenster und Außentüren (Kategorie 30)
+
+INSERT INTO Sonderwunsch
+    (Beschreibung, Preis, Sonderwunschkategorie_idSonderwunschkategorie)
+VALUES
+    ('Schiebetür EG zur Terrasse', 590, 30),
+    ('Schiebetür DG zur Dachterrasse', 590, 30),
+    ('Erhöhter Einbruchschutz Haustür', 690, 30),
+    ('Vorbereitung elektrische Rollläden EG', 190, 30),
+    ('Vorbereitung elektrische Rollläden OG', 190, 30),
+    ('Vorbereitung elektrische Rollläden DG', 190, 30),
+    ('Elektrische Rollläden EG', 990, 30),
+    ('Elektrische Rollläden OG', 990, 30),
+    ('Elektrische Rollläden DG', 990, 30);
 
 -- Identity-Zähler hinter die übernommenen IDs setzen
 -- (entspricht AUTO_INCREMENT=3 / 816 / 91 im Dump)

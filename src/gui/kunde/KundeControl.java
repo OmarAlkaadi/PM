@@ -46,6 +46,10 @@ public class KundeControl {
      * Das GrundrissView wird sichtbar gemacht.
      */
     public void oeffneGrundrissControl(){
+        if (kundeModel.getKunde() == null) {
+            kundeView.zeigeFehlermeldung("Kein Kunde ausgewählt", "Bitte zuerst einen Kunden auswählen.");
+            return;
+        }
     	if (this.grundrissControl == null){
     		this.grundrissControl = new GrundrissControl(kundeModel);
       	}
@@ -90,6 +94,7 @@ public class KundeControl {
 
 		} catch (SQLException exc) {
 			exc.printStackTrace();
+			kundeView.zeigeKunden(null);
 
 			kundeView.zeigeFehlermeldung(
 				"Datenbankfehler",

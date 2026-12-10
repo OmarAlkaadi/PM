@@ -9,6 +9,7 @@ import gui.basis.BasisView;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 /**
@@ -47,7 +48,6 @@ public class GrundrissView extends BasisView {
         grundrissStage.setMinHeight(670);
 
         this.initKomponenten();
-        this.leseGrundrissSonderwuensche();
     }
 
     /* initialisiert die Steuerelemente auf der Maske */
@@ -109,11 +109,20 @@ public class GrundrissView extends BasisView {
      * macht das GrundrissView-Objekt sichtbar.
      */
     public void oeffneGrundrissView() {
+        int[] optionen;
+        try {
+            optionen = grundrissControl.leseGrundrissSonderwuensche();
+        } catch (SQLException fehler) {
+            zeigeDatenbankfehler("Grundriss-Sonderwünsche konnten nicht geladen werden", fehler);
+            return;
+        }
+        for (CheckBox checkbox : grundrissCheckboxen) {
+            checkbox.setSelected(false);
+        }
+        for (int option : optionen) {
+            grundrissCheckboxen[option - 1].setSelected(true);
+        }
         super.oeffneBasisView();
-    }
-
-    private void leseGrundrissSonderwuensche() {
-        this.grundrissControl.leseGrundrissSonderwuensche();
     }
 
     /**
@@ -140,10 +149,7 @@ public class GrundrissView extends BasisView {
     /**
     * Prueft die ausgewaehlten Sonderwuensche.
     */
-    private boolean validiereAuswahl() {
-
-        int[] auswahl = ermittleAusgewaehlteSonderwuensche();
-
+    private boolean validiereAuswahl(int[] auswahl) {
         if (!grundrissControl.pruefeKonstellationSonderwuensche(auswahl)) {
 
             Alert alert = new Alert(Alert.AlertType.ERROR);
@@ -161,7 +167,7 @@ public class GrundrissView extends BasisView {
     /* berechnet den Preis der ausgesuchten Sonderwuensche */
     protected void berechneUndZeigePreisSonderwuensche() {
 
-        if (!validiereAuswahl()) {
+        if (!validiereAuswahl(ermittleAusgewaehlteSonderwuensche())) {
             return;
         }
 
@@ -170,11 +176,24 @@ public class GrundrissView extends BasisView {
 
     /* speichert die ausgesuchten Sonderwuensche */
     protected void speichereSonderwuensche() {
-
-        if (!validiereAuswahl()) {
+        int[] auswahl = ermittleAusgewaehlteSonderwuensche();
+        if (!validiereAuswahl(auswahl)) {
             return;
         }
 
-        // Hier erfolgt spaeter die Speicherung.
+        try {
+            grundrissControl.speichereGrundrissSonderwuensche(auswahl);
+        } catch (SQLException fehler) {
+            zeigeDatenbankfehler("Grundriss-Sonderwünsche konnten nicht gespeichert werden", fehler);
+            return;
+        }
+        Alert meldung = new Alert(Alert.AlertType.INFORMATION, "Die Grundriss-Auswahl wurde gespeichert.");
+        meldung.showAndWait();
+    }
+
+    private void zeigeDatenbankfehler(String ueberschrift, SQLException fehler) {
+        Alert meldung = new Alert(Alert.AlertType.ERROR, fehler.getMessage());
+        meldung.setHeaderText(ueberschrift);
+        meldung.showAndWait();
     }
 }

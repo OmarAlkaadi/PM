@@ -1,10 +1,13 @@
 package gui.grundriss;
 
+import java.sql.SQLException;
+
+import business.grundriss.GrundrissDAO;
+import business.grundriss.GrundrissValidator;
+import business.kunde.Kunde;
 import business.kunde.KundeModel;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-import business.grundriss.GrundrissValidator;
-import business.kunde.Kunde;
 
 /**
  * Klasse, welche das Fenster mit den Sonderwuenschen zu den Grundriss-Varianten
@@ -15,6 +18,7 @@ public final class GrundrissControl {
 	// das View-Objekt des Grundriss-Fensters
 	private GrundrissView grundrissView;
 	private final KundeModel kundeModel;
+	private final GrundrissDAO grundrissDAO = new GrundrissDAO();
 
 	/**
 	 * erzeugt ein ControlObjekt inklusive View-Objekt und Model-Objekt zum 
@@ -36,8 +40,13 @@ public final class GrundrissControl {
 		this.grundrissView.oeffneGrundrissView();
 	}
 
-	public void leseGrundrissSonderwuensche(){
-    } 
+	int[] leseGrundrissSonderwuensche() throws SQLException {
+		return grundrissDAO.ladeAuswahl(kundeModel.getKunde().getHausnummer());
+	}
+
+	void speichereGrundrissSonderwuensche(int[] auswahl) throws SQLException {
+		grundrissDAO.speichereAuswahl(kundeModel.getKunde().getHausnummer(), auswahl);
+	}
 	
 	public boolean pruefeKonstellationSonderwuensche(int[] ausgewaehlteSw) {
 

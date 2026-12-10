@@ -66,6 +66,7 @@ public final class KundeModel {
  //Liest einen Kunden anhand der Plannummer aus der Datenbank.
 	public Kunde leseKunden(int hausnummer) throws SQLException {
 
+		this.kunde = null;
 		this.kunde = kundeDAO.findeZuHaus(hausnummer);
 
 		return this.kunde;

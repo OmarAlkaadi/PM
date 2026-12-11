@@ -8,6 +8,7 @@ import business.kunde.KundeModel;
 import business.kunde.KundeValidator;
 import gui.fensteraussentueren.FensterAussentuerenControl;
 import gui.grundriss.GrundrissControl;
+import gui.heizungen.HeizungenControl;
 import gui.innentueren.InnentuerenControl;
 import javafx.stage.Stage;
 import ownUtil.MeldungFenster;
@@ -30,6 +31,9 @@ public class KundeControl {
     /* das InnentuerenControl-Objekt fuer die Sonderwuensche
        zu Innentueren zu dem Kunden */
     private InnentuerenControl innentuerenControl;
+    /* das HeizungenControl-Objekt fuer die Sonderwuensche
+       zu Heizungen zu dem Kunden */
+    private HeizungenControl heizungenControl;
     
     /**
 	 * erzeugt ein ControlObjekt inklusive View-Objekt und Model-Objekt zum 
@@ -46,6 +50,10 @@ public class KundeControl {
      * Das GrundrissView wird sichtbar gemacht.
      */
     public void oeffneGrundrissControl(){
+        if (kundeModel.getKunde() == null) {
+            kundeView.zeigeFehlermeldung("Kein Kunde ausgewählt", "Bitte zuerst einen Kunden auswählen.");
+            return;
+        }
     	if (this.grundrissControl == null){
     		this.grundrissControl = new GrundrissControl(kundeModel);
       	}
@@ -74,6 +82,21 @@ public class KundeControl {
     	this.innentuerenControl.oeffneInnentuerenView();
     }
 
+    /*
+     * erstellt, falls nicht vorhanden, ein HeizungenControl-Objekt.
+     * Das HeizungenView wird sichtbar gemacht.
+     */
+    public void oeffneHeizungenControl(){
+        if (kundeModel.getKunde() == null) {
+            kundeView.zeigeFehlermeldung("Kein Kunde ausgewählt", "Bitte zuerst einen Kunden auswählen.");
+            return;
+        }
+    	if (this.heizungenControl == null){
+    		this.heizungenControl = new HeizungenControl(kundeModel);
+      	}
+    	this.heizungenControl.oeffneHeizungenView();
+    }
+
 
 
 	//Liest einen Kunden anhand der Plannummer aus der Datenbank.
@@ -90,6 +113,7 @@ public class KundeControl {
 
 		} catch (SQLException exc) {
 			exc.printStackTrace();
+			kundeView.zeigeKunden(null);
 
 			kundeView.zeigeFehlermeldung(
 				"Datenbankfehler",

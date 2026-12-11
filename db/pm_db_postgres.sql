@@ -78,6 +78,10 @@ CREATE TABLE Sonderwunsch_has_Haus (
         REFERENCES Sonderwunsch (idSonderwunsch) ON DELETE CASCADE,
     Haus_Hausnr                 INT NOT NULL
         REFERENCES Haus (Hausnr) ON DELETE CASCADE,
+    -- Ergaenzung zum ER-Modell: Stueckzahl (z. B. Heizkoerper 5.1-5.3,
+    -- Glasausschnitte bei Innentueren). Ohne Angabe 1.
+    Anzahl                      INT NOT NULL DEFAULT 1
+        CONSTRAINT ck_swhh_anzahl CHECK (Anzahl >= 1),
     PRIMARY KEY (Sonderwunsch_idSonderwunsch, Haus_Hausnr)
 );
 
@@ -112,9 +116,20 @@ INSERT INTO Sonderwunschkategorie (idSonderwunschkategorie, Kategorie) VALUES
     (80, 'Parkett'),
     (90, 'Außenanlagen');
 
--- Sonderwunsch ist im Dump leer. Einträge aus dem Lastenheft hier ergänzen, z. B.:
--- INSERT INTO Sonderwunsch (Beschreibung, Preis, Sonderwunschkategorie_idSonderwunschkategorie)
--- VALUES ('<Beschreibung>', <Preis>, 20);
+-- Sonderwünsche: Fenster und Außentüren (Kategorie 30)
+
+INSERT INTO Sonderwunsch
+    (Beschreibung, Preis, Sonderwunschkategorie_idSonderwunschkategorie)
+VALUES
+    ('Schiebetür EG zur Terrasse', 590, 30),
+    ('Schiebetür DG zur Dachterrasse', 590, 30),
+    ('Erhöhter Einbruchschutz Haustür', 690, 30),
+    ('Vorbereitung elektrische Rollläden EG', 190, 30),
+    ('Vorbereitung elektrische Rollläden OG', 190, 30),
+    ('Vorbereitung elektrische Rollläden DG', 190, 30),
+    ('Elektrische Rollläden EG', 990, 30),
+    ('Elektrische Rollläden OG', 990, 30),
+    ('Elektrische Rollläden DG', 990, 30);
 
 -- Identity-Zähler hinter die übernommenen IDs setzen
 -- (entspricht AUTO_INCREMENT=3 / 816 / 91 im Dump)
@@ -145,6 +160,7 @@ LEFT JOIN Haus    h  ON h.Hausnr     = k.Haus_Hausnr
 LEFT JOIN Haustyp ht ON ht.idHaustyp = h.Haustyp_idHaustyp;
 
 -- Alle gewählten Sonderwünsche je Kunde (US 3, 6, 7)
+-- Preis = Einzelpreis, Gesamtpreis = Preis * Anzahl
 CREATE VIEW v_kunde_sonderwuensche AS
 SELECT k.idKunde,
        k.Vorname,
@@ -154,7 +170,9 @@ SELECT k.idKunde,
        swk.Kategorie,
        sw.idSonderwunsch,
        sw.Beschreibung AS Sonderwunsch,
-       sw.Preis
+       sw.Preis,
+       swh.Anzahl,
+       COALESCE(sw.Preis, 0) * swh.Anzahl AS Gesamtpreis
 FROM Kunde k
 JOIN Haus                  h   ON h.Hausnr = k.Haus_Hausnr
 JOIN Sonderwunsch_has_Haus swh ON swh.Haus_Hausnr = h.Hausnr
@@ -162,13 +180,14 @@ JOIN Sonderwunsch          sw  ON sw.idSonderwunsch = swh.Sonderwunsch_idSonderw
 JOIN Sonderwunschkategorie swk ON swk.idSonderwunschkategorie = sw.Sonderwunschkategorie_idSonderwunschkategorie;
 
 -- Preis je Kategorie und Kunde (z. B. Gesamtpreis nur für "Heizungen")
+-- Anzahl = Summe der Stückzahlen, Summe = Summe aus Preis * Anzahl
 CREATE VIEW v_kunde_preis_pro_kategorie AS
 SELECT idKunde,
        Hausnr,
        idSonderwunschkategorie,
        Kategorie,
-       COUNT(*)                 AS Anzahl,
-       COALESCE(SUM(Preis), 0)  AS Summe
+       SUM(Anzahl)       AS Anzahl,
+       SUM(Gesamtpreis)  AS Summe
 FROM v_kunde_sonderwuensche
 GROUP BY idKunde, Hausnr, idSonderwunschkategorie, Kategorie;
 
@@ -178,7 +197,7 @@ SELECT k.idKunde,
        k.Vorname,
        k.Nachname,
        k.Haus_Hausnr AS Hausnr,
-       COALESCE(SUM(sw.Preis), 0) AS Gesamtpreis
+       COALESCE(SUM(COALESCE(sw.Preis, 0) * swh.Anzahl), 0) AS Gesamtpreis
 FROM Kunde k
 LEFT JOIN Sonderwunsch_has_Haus swh ON swh.Haus_Hausnr = k.Haus_Hausnr
 LEFT JOIN Sonderwunsch          sw  ON sw.idSonderwunsch = swh.Sonderwunsch_idSonderwunsch

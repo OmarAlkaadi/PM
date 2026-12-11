@@ -41,7 +41,9 @@ public final class KundeModel {
 		}
 		return kundeModel;	
 	}
-	
+	public Kunde getKunde() {
+	    return this.kunde;
+	}
 	/**
 	 * gibt die Ueberschrift zum Grundfenster mit den Kundendaten heraus
 	 * @return String, Ueberschrift zum Grundfenster mit den Kundendaten 
@@ -64,6 +66,7 @@ public final class KundeModel {
  //Liest einen Kunden anhand der Plannummer aus der Datenbank.
 	public Kunde leseKunden(int hausnummer) throws SQLException {
 
+		this.kunde = null;
 		this.kunde = kundeDAO.findeZuHaus(hausnummer);
 
 		return this.kunde;

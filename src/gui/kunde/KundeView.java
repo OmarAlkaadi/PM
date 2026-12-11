@@ -53,6 +53,7 @@ public class KundeView{
     private MenuItem mnItmGrundriss  	= new MenuItem("Grundrissvarianten");
     private MenuItem mnItmFensterAussentueren = new MenuItem("Fenster und Außentüren");
     private MenuItem mnItmInnentueren = new MenuItem("Innentüren");
+    private MenuItem mnItmHeizungen = new MenuItem("Heizungen");
     //-------Ende Attribute der grafischen Oberflaeche-------
   
     /**
@@ -127,6 +128,7 @@ public class KundeView{
 	    mnSonderwuensche.getItems().add(mnItmGrundriss);
 	    mnSonderwuensche.getItems().add(mnItmFensterAussentueren);
 	    mnSonderwuensche.getItems().add(mnItmInnentueren);
+	    mnSonderwuensche.getItems().add(mnItmHeizungen);
     }
 
     /* initialisiert die Listener zu den Steuerelementen auf de Maske */
@@ -152,6 +154,9 @@ public class KundeView{
 	    });
       	mnItmInnentueren.setOnAction(aEvent-> {
  	        kundeControl.oeffneInnentuerenControl(); 
+	    });
+      	mnItmHeizungen.setOnAction(aEvent-> {
+ 	        kundeControl.oeffneHeizungenControl(); 
 	    });
     }
     

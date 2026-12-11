@@ -8,12 +8,14 @@ import java.util.List;
  * Gepruefte Bedingungen:
  * 1.1 Der Nachname muss vorhanden sein.
  * 1.2 Telefonnummer oder E-Mail-Adresse muessen vorhanden sein. Die Telefonnummer
- *     darf nur aus Ziffern bestehen, die E-Mail-Adresse muss ein @ enthalten.
+ *     darf nur aus Ziffern sowie + und / bestehen und muss mindestens eine
+ *     Ziffer enthalten, die E-Mail-Adresse muss ein @ enthalten.
  * 1.3 Die Plannummer des Hauses muss zwischen 1 und 24 liegen.
  * 1.4 Die Kundennummer muss vorhanden sein und nur aus Ziffern bestehen
  *     (Absprache mit dem Product Owner). Die Eindeutigkeit kann hier nicht
  *     geprueft werden, sie wird ueber die Datenbank sichergestellt.
  * 1.5 Die Texte duerfen nicht laenger sein als die Spalten der Tabelle Kunde.
+ * 1.6 Vorname und Nachname duerfen keine Ziffern enthalten.
  */
 public final class KundeValidator {
 
@@ -63,14 +65,22 @@ public final class KundeValidator {
 			fehler.add("Der Nachname muss angegeben werden.");
 		}
 
+		// 1.6 keine Ziffern in Vorname und Nachname
+		if (enthaeltZiffer(kunde.getVorname())) {
+			fehler.add("Der Vorname darf keine Ziffern enthalten.");
+		}
+		if (enthaeltZiffer(kunde.getNachname())) {
+			fehler.add("Der Nachname darf keine Ziffern enthalten.");
+		}
+
 		// 1.2 Telefonnummer oder E-Mail-Adresse
 		boolean telefonVorhanden = !istLeer(kunde.getTelefonnummer());
 		boolean emailVorhanden = !istLeer(kunde.getEmail());
 		if (!telefonVorhanden && !emailVorhanden) {
 			fehler.add("Telefonnummer oder E-Mail-Adresse muss angegeben werden.");
 		}
-		if (telefonVorhanden && !bestehtNurAusZiffern(kunde.getTelefonnummer().trim())) {
-			fehler.add("Die Telefonnummer darf nur aus Ziffern bestehen.");
+		if (telefonVorhanden && !istGueltigeTelefonnummer(kunde.getTelefonnummer().trim())) {
+			fehler.add("Die Telefonnummer darf nur aus Ziffern sowie + und / bestehen.");
 		}
 		if (emailVorhanden && !kunde.getEmail().contains("@")) {
 			fehler.add("Die E-Mail-Adresse muss ein @ enthalten.");
@@ -129,5 +139,32 @@ public final class KundeValidator {
 			}
 		}
 		return true;
+	}
+
+	// Eine Telefonnummer besteht aus Ziffern sowie + und / und hat mindestens eine Ziffer.
+	private static boolean istGueltigeTelefonnummer(String text) {
+		boolean hatZiffer = false;
+		for (int i = 0; i < text.length(); i++) {
+			char zeichen = text.charAt(i);
+			if (zeichen >= '0' && zeichen <= '9') {
+				hatZiffer = true;
+			} else if (zeichen != '+' && zeichen != '/') {
+				return false;
+			}
+		}
+		return hatZiffer;
+	}
+
+	// prueft auch Ziffern anderer Schriften (z. B. arabische Ziffern)
+	private static boolean enthaeltZiffer(String text) {
+		if (text == null) {
+			return false;
+		}
+		for (int i = 0; i < text.length(); i++) {
+			if (Character.isDigit(text.charAt(i))) {
+				return true;
+			}
+		}
+		return false;
 	}
 }

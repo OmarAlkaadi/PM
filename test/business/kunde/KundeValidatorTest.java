@@ -110,12 +110,90 @@ class KundeValidatorTest {
 	}
 
 	@Test
-	void telefonnummerMitPlusOderLeerzeichenWirdAbgelehnt() {
+	void telefonnummerMitPlusOderSchraegstrichWirdAkzeptiert() {
 		Kunde kunde = erzeugeGueltigenKunden();
 		kunde.setTelefonnummer("+49234123456");
-		assertFalse(KundeValidator.istGueltig(kunde));
+		assertTrue(KundeValidator.istGueltig(kunde));
+		kunde.setTelefonnummer("0234/123456");
+		assertTrue(KundeValidator.istGueltig(kunde));
+		kunde.setTelefonnummer("+49/234/123456");
+		assertTrue(KundeValidator.istGueltig(kunde));
+	}
+
+	@Test
+	void telefonnummerMitLeerzeichenOderAnderenZeichenWirdAbgelehnt() {
+		Kunde kunde = erzeugeGueltigenKunden();
 		kunde.setTelefonnummer("0234 123456");
 		assertFalse(KundeValidator.istGueltig(kunde));
+		kunde.setTelefonnummer("0234-123456");
+		assertFalse(KundeValidator.istGueltig(kunde));
+		kunde.setTelefonnummer("(0234)123456");
+		assertFalse(KundeValidator.istGueltig(kunde));
+	}
+
+	@Test
+	void telefonnummerOhneZifferWirdAbgelehnt() {
+		Kunde kunde = erzeugeGueltigenKunden();
+		kunde.setTelefonnummer("+/");
+		assertFalse(KundeValidator.istGueltig(kunde));
+		kunde.setTelefonnummer("+");
+		assertFalse(KundeValidator.istGueltig(kunde));
+	}
+
+	@Test
+	void telefonnummerMitPlusMeldetKeinenFehler() {
+		Kunde kunde = erzeugeGueltigenKunden();
+		kunde.setTelefonnummer("+49234123456");
+		assertTrue(KundeValidator.pruefe(kunde).isEmpty());
+	}
+
+	// ---- 1.6 keine Ziffern in Vorname und Nachname ----
+
+	@Test
+	void nachnameMitZifferWirdAbgelehnt() {
+		Kunde kunde = erzeugeGueltigenKunden();
+		kunde.setNachname("Mustermann2");
+		assertFalse(KundeValidator.istGueltig(kunde));
+		assertTrue(KundeValidator.pruefe(kunde).contains("Der Nachname darf keine Ziffern enthalten."));
+	}
+
+	@Test
+	void vornameMitZifferWirdAbgelehnt() {
+		Kunde kunde = erzeugeGueltigenKunden();
+		kunde.setVorname("Erika1");
+		assertFalse(KundeValidator.istGueltig(kunde));
+		assertTrue(KundeValidator.pruefe(kunde).contains("Der Vorname darf keine Ziffern enthalten."));
+	}
+
+	@Test
+	void nameNurAusZiffernWirdAbgelehnt() {
+		Kunde kunde = erzeugeGueltigenKunden();
+		kunde.setNachname("12345");
+		assertFalse(KundeValidator.istGueltig(kunde));
+	}
+
+	@Test
+	void arabischeZifferImNamenWirdAbgelehnt() {
+		Kunde kunde = erzeugeGueltigenKunden();
+		kunde.setNachname("Muster\u0663");
+		assertFalse(KundeValidator.istGueltig(kunde));
+	}
+
+	@Test
+	void nameMitBuchstabenUmlautenUndBindestrichWirdAkzeptiert() {
+		Kunde kunde = erzeugeGueltigenKunden();
+		kunde.setVorname("Anna-Lena");
+		kunde.setNachname("M\u00fcller-L\u00fcdenscheidt O'Brien");
+		assertTrue(KundeValidator.istGueltig(kunde));
+	}
+
+	@Test
+	void vornameNullOderLeerBleibtErlaubt() {
+		Kunde kunde = erzeugeGueltigenKunden();
+		kunde.setVorname(null);
+		assertTrue(KundeValidator.istGueltig(kunde));
+		kunde.setVorname("");
+		assertTrue(KundeValidator.istGueltig(kunde));
 	}
 
 	@Test
